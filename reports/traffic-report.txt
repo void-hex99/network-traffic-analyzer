@@ -1,0 +1,20 @@
+===== NETWORK TRAFFIC REPORT =====
+
+Total Packets: 133
+
+Protocol Statistics:
+Other: 58
+UDP: 54
+DNS: 35
+Other IP: 12
+ARP: 9
+
+Analysis Summary:
+- UDP was the most common transport protocol.
+- DNS traffic was detected.
+- ARP packets were observed.
+- Other IP packets were also identified.
+
+Note:
+This report uses sanitized sample data.
+IP addresses have been excluded for privacy.
