@@ -1,4 +1,10 @@
+# Local packet captures can contain sensitive information
 captures/
+*.pcap
+*.pcapng
+
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
 .venv/
+.pytest_cache/
