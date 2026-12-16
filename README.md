@@ -1,26 +1,20 @@
-                                                                                                                                     
 # Network Traffic Analyzer
-┌──(void㉿kali)-[~/network-traffic-analyzer] A Python-based network traffic analysis tool built using Scapy and Wireshark. 
-└─$ nano requirements.txt
-                                                                                                                                     ## Project 
-                                                                                                                                     ## Overview
-┌──(void㉿kali)-[~/network-traffic-analyzer] This project analyzes captured network packets from PCAP and PCAPNG files. └─$ 
-nano .gitignore It generates statistics about network protocols, source IP addresses, destination IP addresses, and DNS 
-traffic.
+
+A beginner-friendly Python project for analyzing authorized network packet captures (PCAP/PCAPNG) with **Scapy**. The project is designed to practice network protocol analysis and foundational Blue Team skills.
 
 ## Features
 
-- PCAP/PCAPNG file analysis
-- TCP and UDP packet counting
-- DNS traffic identification
-- ARP packet detection
-- Top source IP addresses
-- Top destination IP addresses
-- Automatic text report generation
+- Read packet captures in PCAP and PCAPNG formats
+- Count ARP, TCP, UDP, DNS, other IP, and other non-IP traffic
+- Identify the top source and destination IP addresses
+- Generate a text-based traffic report
+- Inspect captured traffic with Wireshark
 
-## Technologies Used
+> DNS is an application-layer protocol. A DNS packet can also use UDP or TCP, so DNS counts may overlap with transport-protocol counts.
 
-- Python
+## Technologies
+
+- Python 3
 - Scapy
 - Wireshark
 - Kali Linux
@@ -28,61 +22,95 @@ traffic.
 
 ## Project Structure
 
+```text
 network-traffic-analyzer/
-├── captures/
+├── captures/                 # Local packet captures (not committed)
 ├── reports/
-├── screenshots/
+│   ├── dns-analysis.md
+│   ├── udp-analysis.md
+│   └── traffic-report.txt
+├── screenshots/              # Add project screenshots here
 ├── scripts/
-├── README.md
-└── requirements.txt
+│   └── analyzer.py
+├── .gitignore
+├── requirements.txt
+└── README.md
+```
 
-## Installation
+## Requirements
 
-Install Scapy:
+- Python 3
+- Scapy
+- A PCAP or PCAPNG capture file that you are authorized to analyze
 
+## Installation on Kali Linux
+
+Install Scapy using the Kali package manager:
+
+```bash
+sudo apt update
 sudo apt install python3-scapy
+```
+
+Alternatively, install the Python dependency from the project root:
+
+```bash
+python3 -m pip install -r requirements.txt
+```
 
 ## Usage
 
-Run the analyzer:
+1. Save an authorized Wireshark capture as a `.pcap` or `.pcapng` file in the local `captures/` directory.
+2. From the project root, run:
 
+```bash
 python3 scripts/analyzer.py captures/network-traffic.pcapng
+```
 
-## Output
+The script prints protocol statistics and the top source and destination IP addresses. It also saves the generated report to:
 
-The analyzer generates:
-
+```text
 reports/traffic-report.txt
+```
 
-## Protocol Analysis
+Use the actual filename of your capture if it differs from the example.
 
-The tool identifies:
+## Example Results
 
-- TCP
-- UDP
-- DNS
-- ARP
-- Other IP traffic
-- Other non-IP traffic
+The following is an example from a local test capture:
 
-Note: DNS is counted separately as an
-application protocol and may overlap with
-TCP or UDP packet counts.
+| Metric | Example count |
+|---|---:|
+| Total packets | 133 |
+| Other | 58 |
+| UDP | 54 |
+| DNS | 35 |
+| Other IP | 12 |
+| ARP | 9 |
+
+Counts depend on the capture file. DNS is counted separately and may overlap with UDP or TCP.
 
 ## Learning Objectives
 
-- Understand network protocols
-- Analyze network traffic
-- Understand packet structures
-- Practice Python automation
-- Develop foundational Blue Team skills
+- Understand packet captures and common network protocols
+- Explore TCP, UDP, DNS, and ARP traffic
+- Summarize source and destination IP activity
+- Practice Python scripting and basic automation
+- Build foundational Blue Team / SOC analysis skills
 
-## Disclaimer
+## Privacy and Safe Use
 
-This project is intended for educational
-purposes and analysis of authorized
-network captures only.
+Use this tool only with packet captures from networks you own or have explicit permission to analyze. Packet captures can contain sensitive information. Review and sanitize them before sharing.
+
+The `captures/` directory is excluded from Git by `.gitignore`. Do not commit raw captures, credentials, tokens, or private network data.
+
+## Future Improvements
+
+- More detailed DNS query and response summaries
+- CSV and JSON report export
+- Improved protocol classification and error handling
+- Automated tests and sample sanitized data
 
 ## Author
 
-void-hex99
+**void-hex99**
