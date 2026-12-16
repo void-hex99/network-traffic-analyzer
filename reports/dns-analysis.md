@@ -1,15 +1,17 @@
 # DNS Traffic Analysis
 
 ## Objective
-Analyze DNS query and response using Wireshark.
+Inspect DNS traffic in an authorized packet capture using Wireshark.
 
-## Observation
+## Observed Example
 - Domain: example.com
 - Query Type: AAAA
 - Class: IN
 - Response Status: No Error
 - Answer Records: 2
 
+## Interpretation
+The captured DNS response contained two IPv6 answer records for the queried domain.
+
 ## Conclusion
-The DNS server successfully returned
-two IPv6 addresses for example.com.
+This example demonstrates how to identify a DNS query and inspect its response in Wireshark. Results apply only to the capture used for this exercise.
