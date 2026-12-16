@@ -1,26 +1,18 @@
 # UDP Traffic Analysis
 
-## Protocol
-UDP
+## Objective
+Inspect a UDP packet and its header fields in Wireshark.
 
-## Application
-NTP (Network Time Protocol)
+## Observed Example
+- Application protocol: NTP (Network Time Protocol)
+- Server port: 123
+- Client ephemeral port: 55130
+- UDP length: 56 bytes
+- UDP payload: 48 bytes
+- Checksum: 0xeb41 (Wireshark displayed it as unverified)
 
-## Source Port
-123
-
-## Destination Port
-55130
-
-## UDP Length
-56 bytes
-
-## UDP Payload
-48 bytes
-
-## Checksum
-0xeb41 (Unverified)
+## Interpretation
+The packet was identified as an NTP response from the server port commonly used by NTP. UDP length includes the 8-byte UDP header and 48-byte payload.
 
 ## Conclusion
-Captured an NTP server response
-using Wireshark.
+This exercise demonstrates how to inspect UDP header fields in Wireshark. Checksum status is recorded as displayed by the analyzer and is not claimed to be independently verified.
