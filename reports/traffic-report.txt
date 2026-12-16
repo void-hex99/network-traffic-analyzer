@@ -9,12 +9,7 @@ DNS: 35
 Other IP: 12
 ARP: 9
 
-Analysis Summary:
-- UDP was the most common transport protocol.
-- DNS traffic was detected.
-- ARP packets were observed.
-- Other IP packets were also identified.
+Top IP addresses: omitted by default for privacy.
+Use --include-ips only when authorized to disclose this information.
 
-Note:
-This report uses sanitized sample data.
-IP addresses have been excluded for privacy.
+Note: DNS is counted separately and may overlap with TCP or UDP.
