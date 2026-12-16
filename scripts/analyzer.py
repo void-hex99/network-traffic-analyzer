@@ -1,12 +1,20 @@
+#!/usr/bin/env python3
+"""Analyze an authorized PCAP/PCAPNG capture and write a privacy-conscious report."""
 
-from scapy.all import rdpcap, IP, TCP, UDP, ARP, DNS
+from argparse import ArgumentParser
 from collections import Counter
 from pathlib import Path
 import sys
 
-def analyze_pcap(filename):
-    packets = rdpcap(filename)
+from scapy.all import ARP, DNS, IP, IPv6, TCP, UDP, rdpcap
 
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_REPORT = PROJECT_ROOT / "reports" / "traffic-report.txt"
+
+
+def analyze_packets(packets):
+    """Return protocol, source-IP, and destination-IP counters."""
     protocols = Counter()
     source_ips = Counter()
     destination_ips = Counter()
@@ -15,53 +23,111 @@ def analyze_pcap(filename):
         if ARP in packet:
             protocols["ARP"] += 1
 
-        elif IP in packet:
-            ip = packet[IP]
-            source_ips[ip.src] += 1
-            destination_ips[ip.dst] += 1
+        if IP in packet:
+            ip_layer = packet[IP]
+            source_ips[ip_layer.src] += 1
+            destination_ips[ip_layer.dst] += 1
+        elif IPv6 in packet:
+            ip_layer = packet[IPv6]
+            source_ips[ip_layer.src] += 1
+            destination_ips[ip_layer.dst] += 1
 
-            if TCP in packet:
-                protocols["TCP"] += 1
-            elif UDP in packet:
-                protocols["UDP"] += 1
-            else:
-                protocols["Other IP"] += 1
-
-            if DNS in packet:
-                protocols["DNS"] += 1
-
-        else:
+        if TCP in packet:
+            protocols["TCP"] += 1
+        elif UDP in packet:
+            protocols["UDP"] += 1
+        elif IP in packet or IPv6 in packet:
+            protocols["Other IP"] += 1
+        elif ARP not in packet:
             protocols["Other"] += 1
 
-    report = []
-    report.append("===== NETWORK TRAFFIC REPORT =====")
-    report.append(f"Total Packets: {len(packets)}")
+        # DNS is an application-layer protocol; its count can overlap TCP/UDP.
+        if DNS in packet:
+            protocols["DNS"] += 1
 
-    report.append("\nProtocol Statistics:")
-    for protocol, count in protocols.most_common():
-        report.append(f"{protocol}: {count}")
+    return protocols, source_ips, destination_ips
 
-    report.append("\nTop Source IPs:")
-    for ip, count in source_ips.most_common(5):
-        report.append(f"{ip}: {count} packets")
 
-    report.append("\nTop Destination IPs:")
-    for ip, count in destination_ips.most_common(5):
-        report.append(f"{ip}: {count} packets")
+def build_report(packets, include_ips=False):
+    """Create a text report. IP addresses are omitted unless explicitly requested."""
+    protocols, source_ips, destination_ips = analyze_packets(packets)
+    lines = [
+        "===== NETWORK TRAFFIC REPORT =====",
+        "",
+        f"Total Packets: {len(packets)}",
+        "",
+        "Protocol Statistics:",
+    ]
 
-    output = "\n".join(report)
+    if protocols:
+        lines.extend(f"{name}: {count}" for name, count in protocols.most_common())
+    else:
+        lines.append("No packets found.")
 
-    print(output)
+    if include_ips:
+        lines.extend(["", "Top Source IPs:"])
+        lines.extend(
+            f"{ip}: {count} packets"
+            for ip, count in source_ips.most_common(5)
+        )
+        lines.extend(["", "Top Destination IPs:"])
+        lines.extend(
+            f"{ip}: {count} packets"
+            for ip, count in destination_ips.most_common(5)
+        )
+        lines.extend([
+            "",
+            "Privacy warning: this report contains IP addresses. Review it before sharing.",
+        ])
+    else:
+        lines.extend([
+            "",
+            "Top IP addresses: omitted by default for privacy.",
+            "Use --include-ips only when you are authorized to disclose this information.",
+        ])
 
-    report_path = Path("reports/traffic-report.txt")
-    report_path.parent.mkdir(exist_ok=True)
-    report_path.write_text(output + "\n")
+    lines.extend([
+        "",
+        "Note: DNS is counted separately and may overlap with TCP or UDP.",
+    ])
+    return "\n".join(lines) + "\n"
 
-    print(f"\nReport saved to: {report_path}")
+
+def main():
+    parser = ArgumentParser(
+        description="Analyze an authorized PCAP/PCAPNG file with Scapy."
+    )
+    parser.add_argument("pcap_file", help="Path to a .pcap or .pcapng capture")
+    parser.add_argument(
+        "--include-ips",
+        action="store_true",
+        help="include top source/destination IPs in the report (may expose private data)",
+    )
+    args = parser.parse_args()
+
+    capture_path = Path(args.pcap_file).expanduser()
+    if not capture_path.is_file():
+        parser.error(f"capture file not found: {capture_path}")
+
+    try:
+        packets = rdpcap(str(capture_path))
+    except Exception as exc:
+        print(f"Error: could not read capture file: {exc}", file=sys.stderr)
+        return 1
+
+    report = build_report(packets, include_ips=args.include_ips)
+    print(report, end="")
+
+    try:
+        DEFAULT_REPORT.parent.mkdir(parents=True, exist_ok=True)
+        DEFAULT_REPORT.write_text(report, encoding="utf-8")
+    except OSError as exc:
+        print(f"Error: could not save report: {exc}", file=sys.stderr)
+        return 1
+
+    print(f"\nReport saved to: {DEFAULT_REPORT}")
+    return 0
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        print("Usage: python3 analyzer.py <pcap_file>")
-    else:
-        analyze_pcap(sys.argv[1])
+    raise SystemExit(main())
