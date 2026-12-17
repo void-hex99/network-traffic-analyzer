@@ -3,13 +3,12 @@
 Total Packets: 133
 
 Protocol Statistics:
-Other: 58
-UDP: 54
-DNS: 35
-Other IP: 12
+UDP: 94
+DNS: 70
+Other IP: 30
 ARP: 9
 
 Top IP addresses: omitted by default for privacy.
-Use --include-ips only when authorized to disclose this information.
+Use --include-ips only when you are authorized to disclose this information.
 
 Note: DNS is counted separately and may overlap with TCP or UDP.

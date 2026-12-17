@@ -84,9 +84,14 @@ Analyze only traffic from systems and networks you own or have explicit permissi
 - [x] PCAP/PCAPNG parsing
 - [x] Protocol counters and text report
 - [x] Privacy-conscious default output
-- [x] Basic unit tests
 - [ ] CSV/JSON export
 - [ ] Detailed DNS query/response summaries
+## Screenshots
+
+### Wireshark Packet Capture
+
+![Wireshark Capture](screenshots/screenshot/wireshark-capture.png)
+
 
 ## Author
 **[@void-hex99](https://github.com/void-hex99)**
