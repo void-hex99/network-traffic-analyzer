@@ -66,13 +66,14 @@ python3 -m unittest discover -s tests -v
 ```
 
 ## Example output
-Example counts from a local practice capture (DNS may overlap with UDP/TCP):
+The following is the report currently committed in `reports/traffic-report.txt`, from a local practice capture. DNS is counted separately and may overlap with UDP/TCP:
 ```text
 Total Packets: 133
-Other: 58
-UDP: 54
-DNS: 35
-Other IP: 12
+
+Protocol Statistics:
+UDP: 94
+DNS: 70
+Other IP: 30
 ARP: 9
 ```
 Actual counts depend on the capture.
@@ -86,12 +87,12 @@ Analyze only traffic from systems and networks you own or have explicit permissi
 - [x] Privacy-conscious default output
 - [ ] CSV/JSON export
 - [ ] Detailed DNS query/response summaries
+
 ## Screenshots
 
 ### Wireshark Packet Capture
 
 ![Wireshark Capture](screenshots/screenshot/wireshark-capture.png)
-
 
 ## Author
 **[@void-hex99](https://github.com/void-hex99)**
