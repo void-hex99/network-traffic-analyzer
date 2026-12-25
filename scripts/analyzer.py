@@ -48,11 +48,31 @@ def analyze_packets(packets):
     return protocols, source_ips, destination_ips
 
 
+def analyze_dns_queries(packets):
+    """Count DNS query domain names."""
+    dns_queries = Counter()
+
+    for packet in packets:
+        if DNS in packet:
+            dns_layer = packet[DNS]
+
+            if dns_layer.qr == 0 and dns_layer.qd is not None:
+                domain = dns_layer.qd.qname
+
+                if isinstance(domain, bytes):
+                    domain = domain.decode("utf-8", errors="replace")
+
+                dns_queries[domain.rstrip(".")] += 1
+
+    return dns_queries
+
+
 def build_report(packets, include_ips=False):
     """Create a text report. IP addresses are omitted unless explicitly requested."""
     protocols, source_ips, destination_ips = analyze_packets(packets)
     lines = [
         "===== NETWORK TRAFFIC REPORT =====",
+
         "",
         f"Total Packets: {len(packets)}",
         "",
